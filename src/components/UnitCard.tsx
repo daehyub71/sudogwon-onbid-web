@@ -1,6 +1,6 @@
 import { formatDate, formatDistance, formatWon } from "@/lib/format";
 import type { Station, UnitView } from "@/lib/types";
-import { geoLabel, roundMinText, roundRateText } from "./viewText";
+import { deadlineText, geoLabel, rateLine, roundMinText, useLabel } from "./viewText";
 
 interface UnitCardProps {
   view: UnitView;
@@ -29,7 +29,7 @@ export function UnitCard({ view, station, refYear, onOpen }: UnitCardProps) {
     >
       <span className="block break-words text-[15px] font-medium leading-snug text-[#17202B]">{view.nm}</span>
       <span className="flex flex-wrap gap-1.5 text-xs">
-        <span className="rounded-full bg-[#EEF1F4] px-2 py-0.5 text-[#3D4855]">{view.use}</span>
+        <span className="rounded-full bg-[#EEF1F4] px-2 py-0.5 text-[#3D4855]">{useLabel(view.use)}</span>
         {cur.pv && (
           <span className="rounded-full bg-[#E8F0FB] px-2 py-0.5 text-[#174A96]">수의계약 가능</span>
         )}
@@ -39,11 +39,11 @@ export function UnitCard({ view, station, refYear, onOpen }: UnitCardProps) {
       </span>
       <span className="block text-[13px] text-[#5A6573]">{`감정가 ${apr}`}</span>
       <span className="block text-[13px] text-[#5A6573]">
-        {`최저가율 ${roundRateText(cur)} = 최저입찰가 ÷ 감정가`}
+        {rateLine(cur)}
       </span>
       <span className="block text-[13px] text-[#5A6573]">{`유찰 ${cur.fail}회`}</span>
       {cur.be !== undefined && (
-        <span className="block text-[13px] text-[#5A6573]">{`마감 ${formatDate(cur.be, refYear)}`}</span>
+        <span className="block text-[13px] text-[#5A6573]">{`마감 ${deadlineText(cur.be, refYear)}`}</span>
       )}
       {showStation && (
         <span className="block text-[13px] text-[#5A6573]">

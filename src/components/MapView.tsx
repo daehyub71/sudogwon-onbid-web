@@ -24,9 +24,18 @@ const ORANGE = "#D9600B"; // 노선 · 새 역
 const BLUE = "#1F5FBF"; // 물건 · 묶음 · 반경
 const INK = "#17202B"; // 글자 · 고른 물건 테두리
 const LINE_BORDER = "#DDE2E8";
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// 바탕 지도 (SPEC D17): 빌드 때 NEXT_PUBLIC_CARTO_KEY 가 있으면 CARTO 밝은 지도(키 필요, 도메인 제한),
+// 없으면(로컬 · 검사) OSM 표준 타일을 회색조로.
+const CARTO_KEY = process.env.NEXT_PUBLIC_CARTO_KEY ?? "";
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const TILE = CARTO_KEY
+  ? {
+      url: `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_KEY)}`,
+      attribution: `${OSM_ATTRIBUTION}, &copy; <a href="https://carto.com/attribution/">CARTO</a>`,
+      className: undefined,
+    }
+  : { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: OSM_ATTRIBUTION, className: "tiles-gray" };
 const MAX_ZOOM = 18;
 const FLY_MIN_ZOOM = 15;
 
@@ -370,7 +379,7 @@ export default function MapView({
         scrollWheelZoom
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} subdomains="abcd" />
+        <TileLayer url={TILE.url} attribution={TILE.attribution} className={TILE.className} />
         <LinesLayer lines={lines} />
         <StationsLayer stations={stations} />
         {ring && (

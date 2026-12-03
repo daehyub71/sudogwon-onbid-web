@@ -18,7 +18,7 @@ interface MobileChipsProps {
  */
 export function MobileChips({ filter, sds, onChange, onOpenSheet, count }: MobileChipsProps) {
   return (
-    <div className="-mx-4 overflow-x-auto px-4 md:hidden">
+    <div className="overflow-x-auto px-4 md:hidden">
       <div className="flex w-max gap-1.5 py-1">
         <button
           type="button"

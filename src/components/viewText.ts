@@ -1,6 +1,6 @@
 // 화면 문구 도우미 — 걸러 보기 요약 · 가격 칸 · 위치 표지. 계산은 lib 에 두고 여기서는 문구만 만든다.
 import { USE_CHIPS, type Filter, type Round, type Unit } from "@/lib/types";
-import { formatRate, formatWon } from "@/lib/format";
+import { formatDate, formatRate, formatWon } from "@/lib/format";
 
 /** 최저입찰가 select 의 선택지. min · max 는 원 단위(경계 포함 규칙은 lib 의 applyFilter 와 같다). */
 export const PRICE_OPTIONS = [
@@ -94,4 +94,34 @@ export function geoLabel(geo: Unit["geo"]): string {
   if (geo === "approx") return "개략 위치";
   if (geo === "none") return "위치 모름";
   return "건물 위치";
+}
+
+/**
+ * 용도 표시 이름 — 피드 원문을 용도 칩 이름으로.
+ * @param use 피드 use 값
+ * @returns 표시 이름
+ */
+export function useLabel(use: string): string {
+  return USE_CHIPS.find((c) => c.use === use)?.label ?? use;
+}
+
+/**
+ * 최저가율 줄 — 최저가율이 없으면 계산식을 붙이지 않는다.
+ * @param r 회차
+ * @returns 표시 문자열
+ */
+export function rateLine(r: Round): string {
+  return r.rate !== undefined ? `최저가율 ${formatRate(r.rate)} = 최저입찰가 ÷ 감정가` : "최저가율 없음(감정가 없음)";
+}
+
+/**
+ * 마감 표시 — 이미 지난 마감에는 「(마감 지남)」을 붙인다.
+ * @param be 마감 ISO 문자열
+ * @param refYear 기준 해
+ * @param now 지금
+ * @returns 표시 문자열
+ */
+export function deadlineText(be: string, refYear: number, now: Date = new Date()): string {
+  const past = new Date(be).getTime() < now.getTime();
+  return `${formatDate(be, refYear)}${past ? " (마감 지남)" : ""}`;
 }

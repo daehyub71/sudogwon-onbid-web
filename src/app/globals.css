@@ -10,3 +10,6 @@ body {
   color: #17202b;
   font-family: "Noto Sans KR", system-ui, sans-serif;
 }
+
+/* 바탕 지도 회색조 (DESIGN §4) */
+.tiles-gray { filter: grayscale(1) brightness(1.06) contrast(0.9); }

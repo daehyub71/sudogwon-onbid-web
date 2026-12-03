@@ -1,6 +1,6 @@
 import { formatDate, formatDistance, formatWon } from "@/lib/format";
 import type { Station, UnitView } from "@/lib/types";
-import { geoLabel, roundMinText, roundRateText } from "./viewText";
+import { deadlineText, geoLabel, roundMinText, roundRateText, useLabel } from "./viewText";
 
 interface DetailBoxProps {
   view: UnitView;
@@ -21,7 +21,7 @@ export function DetailBox({ view, station, refYear, now, onClose }: DetailBoxPro
   const nowMs = now.getTime();
   const isPast = (be: string | undefined): boolean => be !== undefined && Date.parse(be) < nowMs;
   const period = `${cur.bs !== undefined ? formatDate(cur.bs, refYear) : "없음"} ~ ${
-    cur.be !== undefined ? formatDate(cur.be, refYear) : "없음"
+    cur.be !== undefined ? deadlineText(cur.be, refYear) : "없음"
   }`;
   const apr = view.apr !== undefined ? formatWon(view.apr) : "없음";
   const showStation = station !== undefined && view.d !== undefined;
@@ -34,7 +34,7 @@ export function DetailBox({ view, station, refYear, now, onClose }: DetailBoxPro
       <span aria-hidden="true" className="mx-auto h-1 w-10 shrink-0 rounded-full bg-[#C9D0D8] md:hidden" />
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap gap-1.5 text-xs">
-          <span className="rounded-full bg-[#EEF1F4] px-2 py-0.5 text-[#3D4855]">{view.use}</span>
+          <span className="rounded-full bg-[#EEF1F4] px-2 py-0.5 text-[#3D4855]">{useLabel(view.use)}</span>
           {cur.pv && (
             <span className="rounded-full bg-[#E8F0FB] px-2 py-0.5 text-[#174A96]">수의계약 가능</span>
           )}
@@ -58,7 +58,8 @@ export function DetailBox({ view, station, refYear, now, onClose }: DetailBoxPro
         <dd className="m-0">{apr}</dd>
         <dt className="text-[#5A6573]">최저가율</dt>
         <dd className="m-0">
-          {roundRateText(cur)} <span className="text-xs text-[#5A6573]">= 최저입찰가 ÷ 감정가</span>
+          {roundRateText(cur)}
+          {cur.rate !== undefined && <span className="text-xs text-[#5A6573]"> = 최저입찰가 ÷ 감정가</span>}
         </dd>
         <dt className="text-[#5A6573]">유찰</dt>
         <dd className="m-0">{`${cur.fail}회`}</dd>
