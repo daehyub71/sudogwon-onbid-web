@@ -1,4 +1,4 @@
-import { USE_CHIPS, type Filter, type Item, type SortKey, type UseKey } from "./types";
+import { USE_CHIPS, type Filter, type Round, type SortKey, type Unit, type UnitView, type UseKey } from "./types";
 
 /** 걸러 보기 기본 상태 — 쿼리가 비어 있을 때와 같다. */
 export const DEFAULT_FILTER: Filter = {
@@ -32,14 +32,33 @@ function compareNullLast(a: number | undefined, b: number | undefined): number {
   return a - b;
 }
 
+/**
+ * 지금 회차 — be 가 기준 시각 이후(≥ now)인 회차 중 가장 이른 것. 없으면 마지막 회차.
+ * @param u 물건
+ * @param now 기준 시각
+ * @returns 지금 회차
+ */
+export function currentRound(u: Unit, now: Date): Round {
+  const nowMs = now.getTime();
+  let best: { r: Round; t: number } | null = null;
+  for (const r of u.rounds) {
+    if (r.be === undefined) continue;
+    const t = new Date(r.be).getTime();
+    if (t >= nowMs && (best === null || t < best.t)) best = { r, t };
+  }
+  if (best !== null) return best.r;
+  return u.rounds[u.rounds.length - 1];
+}
+
 /** 마감 정렬 그룹: 0 = 지금 이후 마감, 1 = 이미 지남, 2 = 마감 없음. */
-function deadlineGroup(it: Item, nowMs: number): { group: number; t: number | undefined } {
-  if (it.be === undefined) return { group: 2, t: undefined };
-  const t = Date.parse(it.be);
+function deadlineGroup(v: UnitView, nowMs: number): { group: number; t: number | undefined } {
+  const be = v.cur.be;
+  if (be === undefined) return { group: 2, t: undefined };
+  const t = Date.parse(be);
   return t >= nowMs ? { group: 0, t } : { group: 1, t };
 }
 
-function sortItems(items: Item[], sort: SortKey, nowMs: number): Item[] {
+function sortUnits(items: UnitView[], sort: SortKey, nowMs: number): UnitView[] {
   return items.slice().sort((a, b) => {
     let c = 0;
     if (sort === "deadline") {
@@ -47,23 +66,24 @@ function sortItems(items: Item[], sort: SortKey, nowMs: number): Item[] {
       const gb = deadlineGroup(b, nowMs);
       c = ga.group - gb.group || compareNullLast(ga.t, gb.t);
     } else if (sort === "price") {
-      c = compareNullLast(a.min, b.min);
+      c = compareNullLast(a.cur.min, b.cur.min);
     } else {
       c = compareNullLast(a.d, b.d);
     }
     if (c !== 0) return c;
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    return a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0;
   });
 }
 
 /**
- * 걸러 보기 조건을 적용하고 정렬한다.
- * @param items 화면용 물건 목록
+ * 걸러 보기 조건을 적용하고 정렬한다. 가격·유찰·수의계약·마감은 지금 회차(cur) 값으로 보고,
+ * 시도·시군구·용도·검색·역 거리는 물건 값으로 본다.
+ * @param units 물건 목록
  * @param filter 걸러 보기 상태
- * @param now 기준 시각 (마감 조건과 정렬 기준)
- * @returns 조건을 통과한 물건을 정렬한 새 배열
+ * @param now 기준 시각 (지금 회차와 마감 조건, 정렬 기준)
+ * @returns cur 를 붙인 조건 통과 물건을 정렬한 새 배열
  */
-export function applyFilter(items: Item[], filter: Filter, now: Date): Item[] {
+export function applyFilter(units: Unit[], filter: Filter, now: Date): UnitView[] {
   const nowMs = now.getTime();
   const q = filter.q.toLowerCase();
   const useNames = new Set<string>(
@@ -72,20 +92,22 @@ export function applyFilter(items: Item[], filter: Filter, now: Date): Item[] {
   const deadlineDays = filter.deadline === "week" ? 7 : filter.deadline === "month" ? 30 : null;
   const hasPrice = filter.minPrice !== null || filter.maxPrice !== null;
 
-  const kept = items.filter((it) => {
+  const views: UnitView[] = units.map((u) => ({ ...u, cur: currentRound(u, now) }));
+  const kept = views.filter((it) => {
     if (filter.sd !== null && it.sd !== filter.sd) return false;
     if (filter.sgg !== null && it.sgg !== filter.sgg) return false;
     if (filter.uses.length > 0 && !useNames.has(it.use)) return false;
     if (hasPrice) {
-      if (it.min === undefined) return false;
-      if (filter.minPrice !== null && it.min < filter.minPrice) return false;
-      if (filter.maxPrice !== null && it.min > filter.maxPrice) return false;
+      const min = it.cur.min;
+      if (min === undefined) return false;
+      if (filter.minPrice !== null && min < filter.minPrice) return false;
+      if (filter.maxPrice !== null && min > filter.maxPrice) return false;
     }
-    if (filter.minFail !== null && it.fail < filter.minFail) return false;
-    if (filter.pv && !it.pv) return false;
+    if (filter.minFail !== null && it.cur.fail < filter.minFail) return false;
+    if (filter.pv && !it.cur.pv) return false;
     if (deadlineDays !== null) {
-      if (it.be === undefined) return false;
-      const t = Date.parse(it.be);
+      if (it.cur.be === undefined) return false;
+      const t = Date.parse(it.cur.be);
       if (t < nowMs || t > nowMs + deadlineDays * DAY_MS) return false;
     }
     if (filter.km !== null && (it.d === undefined || it.d > filter.km * 1000)) return false;
@@ -96,7 +118,7 @@ export function applyFilter(items: Item[], filter: Filter, now: Date): Item[] {
     return true;
   });
 
-  return sortItems(kept, filter.sort, nowMs);
+  return sortUnits(kept, filter.sort, nowMs);
 }
 
 function isUseKey(k: string): k is UseKey {

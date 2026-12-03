@@ -1,4 +1,4 @@
-import type { FeedItem, Item, LineFeature, Station, Tier } from "./types";
+import type { FeedItem, LineFeature, Round, Station, Tier, Unit } from "./types";
 
 /** lines.json 의 일부 — 구간마다 단계(stage)가 있다. */
 export interface LinesJson {
@@ -107,36 +107,97 @@ export function buildStations(rawNew: RawStation[], lines: LineFeature[]): Stati
   });
 }
 
+/** 피드 id 의 물건관리번호 — ':' 앞. ':' 이 없으면 id 전체. */
+function uidOf(id: string): string {
+  const i = id.indexOf(":");
+  return i < 0 ? id : id.slice(0, i);
+}
+
+/** 회차 정렬: be 오름차순(문자열), be 없는 것 뒤, 같으면 id 오름차순. */
+function compareRounds(a: FeedItem, b: FeedItem): number {
+  if (a.be === undefined && b.be !== undefined) return 1;
+  if (a.be !== undefined && b.be === undefined) return -1;
+  if (a.be !== undefined && b.be !== undefined && a.be !== b.be) return a.be < b.be ? -1 : 1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/** 피드 한 줄 → 회차. 값이 없는 optional 열은 키를 넣지 않는다. */
+function roundOf(it: FeedItem): Round {
+  const r: Round = { id: it.id, fail: it.fail, stat: it.stat, pv: it.pv, url: it.url };
+  if (it.min !== undefined) r.min = it.min;
+  if (it.mint !== undefined) r.mint = it.mint;
+  if (it.rate !== undefined) r.rate = it.rate;
+  if (it.bs !== undefined) r.bs = it.bs;
+  if (it.be !== undefined) r.be = it.be;
+  return r;
+}
+
+/** 가장 가까운 새 역과 거리(m). 역이 없으면 null. */
+function nearestStation(lat: number, lng: number, stations: Station[]): { st: Station; d: number } | null {
+  let best: { st: Station; d: number } | null = null;
+  for (const st of stations) {
+    const d = haversine(lat, lng, st.lat, st.lng);
+    if (best === null || d < best.d) best = { st, d };
+  }
+  return best;
+}
+
 /**
- * 피드 물건에 가장 가까운 새 역(st)·거리(d)를 붙이고, 같은 건물 물건 수(g)를 센다.
- * geo 가 none 이면 역·거리를 붙이지 않는다. 역이 없으면 역·거리도 없다.
+ * 피드 한 줄(회차)들을 물건관리번호로 묶어 물건 목록을 만든다 (SPEC D18).
+ * 회차는 마감 순으로 정렬하고, 물건 열은 정렬 뒤 첫 회차에서, seen 은 가장 이른 날을 쓴다.
+ * 가까운 역(st)·거리(d)는 geo 가 none 이거나 역이 없으면 붙이지 않는다.
+ * 같은 건물 수(g)는 geo 가 building 인 물건 중 좌표가 같은 물건 수다.
+ * @param feed 피드 items.json 의 회차 줄 목록
+ * @param stations 새 역 목록
+ * @returns uid 오름차순 물건 목록
  */
-export function enrichItems(feed: FeedItem[], stations: Station[]): Item[] {
-  const counts = new Map<string, number>();
+export function buildUnits(feed: FeedItem[], stations: Station[]): Unit[] {
+  const groups = new Map<string, FeedItem[]>();
   for (const it of feed) {
-    if (it.geo !== "building") continue;
-    const key = `${it.lat},${it.lng}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
+    const uid = uidOf(it.id);
+    const rows = groups.get(uid);
+    if (rows === undefined) groups.set(uid, [it]);
+    else rows.push(it);
   }
 
-  return feed.map((it) => {
-    const g = it.geo === "building" ? (counts.get(`${it.lat},${it.lng}`) ?? 1) : 1;
-    const out: Item = { ...it, g };
-    if (it.geo === "none" || stations.length === 0) return out;
-    let bestSt = stations[0];
-    let bestD = Infinity;
-    for (const st of stations) {
-      if (st === undefined) continue;
-      const d = haversine(it.lat, it.lng, st.lat, st.lng);
-      if (d < bestD) {
-        bestD = d;
-        bestSt = st;
+  const ordered = [...groups].map(([uid, rows]) => ({ uid, rows: rows.slice().sort(compareRounds) }));
+
+  const buildingCount = new Map<string, number>();
+  for (const { rows } of ordered) {
+    const head = rows[0];
+    if (head.geo !== "building") continue;
+    const key = `${head.lat},${head.lng}`;
+    buildingCount.set(key, (buildingCount.get(key) ?? 0) + 1);
+  }
+
+  const units: Unit[] = ordered.map(({ uid, rows }) => {
+    const head = rows[0];
+    const seen = rows.reduce((m, r) => (r.seen < m ? r.seen : m), head.seen);
+    const unit: Unit = {
+      uid,
+      nm: head.nm,
+      sd: head.sd,
+      sgg: head.sgg,
+      lat: head.lat,
+      lng: head.lng,
+      geo: head.geo,
+      use: head.use,
+      prpt: head.prpt,
+      seen,
+      rounds: rows.map(roundOf),
+      g: head.geo === "building" ? (buildingCount.get(`${head.lat},${head.lng}`) ?? 1) : 1,
+    };
+    if (head.emd !== undefined) unit.emd = head.emd;
+    if (head.apr !== undefined) unit.apr = head.apr;
+    if (head.geo !== "none") {
+      const near = nearestStation(head.lat, head.lng, stations);
+      if (near !== null) {
+        unit.st = near.st.i;
+        unit.d = Math.round(near.d);
       }
     }
-    if (bestSt !== undefined) {
-      out.st = bestSt.i;
-      out.d = Math.round(bestD);
-    }
-    return out;
+    return unit;
   });
+
+  return units.sort((a, b) => (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0));
 }

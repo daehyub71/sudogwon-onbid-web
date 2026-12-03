@@ -3,8 +3,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { buildLines, buildStations, enrichItems, type LinesJson, type RawStation, type SectionsGeojson } from "../src/lib/prepare";
-import type { FeedItem, FeedMeta, Item, SiteData, Station } from "../src/lib/types";
+import { buildLines, buildStations, buildUnits, type LinesJson, type RawStation, type SectionsGeojson } from "../src/lib/prepare";
+import type { FeedItem, FeedMeta, SiteData, Station, Unit } from "../src/lib/types";
 
 const FEED_BASE = "https://raw.githubusercontent.com/daehyub71/sudogwon-onbid/data/";
 const RAIL_BASE = "https://seoul-rail-progress.vercel.app/data/";
@@ -46,15 +46,15 @@ async function main(): Promise<void> {
 
   const lines = buildLines(linesJson, sectionsGeojson);
   const stations: Station[] = buildStations(stationsJson.new, lines);
-  const enriched: Item[] = enrichItems(items, stations);
+  const units: Unit[] = buildUnits(items, stations);
 
-  const site: SiteData = { meta, stations, lines, items: enriched };
+  const site: SiteData = { meta, stations, lines, items: units };
   const json = JSON.stringify(site);
   await mkdir(OUT_DIR, { recursive: true });
   await writeFile(path.join(OUT_DIR, "site.json"), json, "utf8");
 
   const mb = (Buffer.byteLength(json, "utf8") / 1024 / 1024).toFixed(2);
-  console.log(`site.json: 건수 ${enriched.length} · 역 ${stations.length} · 구간 ${lines.length} · ${mb} MB`);
+  console.log(`site.json: 회차 ${items.length} · 물건 ${units.length} · 역 ${stations.length} · 구간 ${lines.length} · ${mb} MB`);
 }
 
 main().catch((err: unknown) => {

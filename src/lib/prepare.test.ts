@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLines, buildStations, enrichItems, haversine, stationName } from "./prepare";
+import { buildLines, buildStations, buildUnits, haversine, stationName } from "./prepare";
 import type { FeedItem, LineFeature } from "./types";
 
 // 손으로 만든 작은 입력 — 실데이터 줄이 아니다.
@@ -50,24 +50,42 @@ describe("buildStations — 가장 가까운 구간 꼭짓점의 노선 · 등�
   });
 });
 
-describe("enrichItems", () => {
+describe("buildUnits — 물건관리번호로 회차를 묶는다 (SPEC D18)", () => {
   const stations = [
     { i: 0, name: "A(가칭)", line: "L", tier: 1 as const, lat: 37.6, lng: 127.0 },
     { i: 1, name: "B(가칭)", line: "L", tier: 1 as const, lat: 37.7, lng: 127.0 },
   ];
-  const it0: FeedItem = { id: "1", nm: "n", sd: "서울특별시", sgg: "성북구", lat: 37.601, lng: 127.0, geo: "building", use: "토지", prpt: "p", fail: 0, stat: "s", pv: false, url: "u", seen: "2026-12-03" };
-  const out = enrichItems(
-    [it0, { ...it0, id: "2" }, { ...it0, id: "3", geo: "approx" }, { ...it0, id: "4", lat: 37.699, geo: "none" }],
-    stations,
-  );
+  const r: FeedItem = { id: "1:20", nm: "n", sd: "서울특별시", sgg: "성북구", emd: "하월곡동", lat: 37.601, lng: 127.0, geo: "building", use: "토지", prpt: "p",
+    apr: 1000, min: 900, rate: 0.9, fail: 1, stat: "s", bs: "2026-12-08T10:00:00+09:00", be: "2026-12-10T17:00:00+09:00", pv: false, url: "u2", seen: "2026-12-03" };
+  const feed: FeedItem[] = [
+    r,
+    { ...r, id: "1:10", min: 1000, rate: 1, be: "2026-12-03T17:00:00+09:00", url: "u1", seen: "2026-11-29" },
+    { ...r, id: "2:1" },
+    { ...r, id: "3:1", geo: "approx" },
+    { ...r, id: "4:1", lat: 37.699, geo: "none" },
+    { ...r, id: "5:1", be: undefined, bs: undefined },
+    { ...r, id: "5:2" },
+  ];
+  const out = buildUnits(feed, stations);
+  it("uid 오름차순, 물건 단위로 묶는다", () => expect(out.map((u) => u.uid)).toEqual(["1", "2", "3", "4", "5"]));
+  it("회차는 마감 오름차순 · 마감 없는 것 뒤 · 회차 열만", () => {
+    expect(out[0].rounds.map((x) => x.id)).toEqual(["1:10", "1:20"]);
+    expect(out[0].rounds[0]).toEqual({ id: "1:10", min: 1000, rate: 1, fail: 1, stat: "s", bs: "2026-12-08T10:00:00+09:00", be: "2026-12-03T17:00:00+09:00", pv: false, url: "u1" });
+    expect(out[4].rounds.map((x) => x.id)).toEqual(["5:2", "5:1"]);
+  });
+  it("물건 열 · seen 은 가장 이른 날 · 회차 열은 물건에 없다", () => {
+    expect(out[0]).toMatchObject({ uid: "1", nm: "n", emd: "하월곡동", apr: 1000, seen: "2026-11-29" });
+    expect(out[0]).not.toHaveProperty("min");
+    expect(out[0]).not.toHaveProperty("id");
+  });
   it("가장 가까운 역 · 정수 m", () => {
     expect(out[0].st).toBe(0);
     expect(out[0].d).toBe(111);
   });
-  it("같은 건물 수 — building 이고 좌표가 같은 것만", () => expect(out.map((x) => x.g)).toEqual([2, 2, 1, 1]));
+  it("같은 건물 수 — 물건 단위, building 이고 좌표가 같은 것만", () => expect(out.map((u) => u.g)).toEqual([3, 3, 1, 1, 3]));
   it("none 은 역 · 거리 없음", () => {
     expect(out[3].st).toBeUndefined();
     expect(out[3].d).toBeUndefined();
   });
-  it("역이 없으면 st · d 없음", () => expect(enrichItems([it0], [])[0].d).toBeUndefined());
+  it("역이 없으면 st · d 없음", () => expect(buildUnits([r], [])[0].d).toBeUndefined());
 });

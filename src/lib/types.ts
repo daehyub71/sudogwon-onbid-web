@@ -55,11 +55,43 @@ export interface LineFeature {
   coords: [number, number][][]; // MultiLineString — [lat, lng] 순서(Leaflet)
 }
 
-/** 화면용 물건 — 피드 열을 그대로 두고 아래를 더한다. */
-export interface Item extends FeedItem {
-  st?: number; // 가장 가까운 새 노선 역 번호(역이 없으면 없음)
-  d?: number; // 그 역까지 거리(m, 정수, 하버사인). geo 가 none 이면 없음
-  g: number; // 같은 건물 물건 수(자기 포함) — geo building 이고 lat·lng 가 같은 것. 그 밖은 1
+/** 입찰 회차 — 피드 한 줄 (SPEC D18: 피드 한 줄은 회차, 화면 단위는 물건). */
+export interface Round {
+  id: string; // 피드 id (물건관리번호:공매조건번호)
+  min?: number;
+  mint?: string;
+  rate?: number;
+  fail: number;
+  stat: string;
+  bs?: string;
+  be?: string;
+  pv: boolean;
+  url: string;
+}
+
+/** 화면용 물건 — 같은 물건관리번호(피드 id 의 ':' 앞)의 회차를 묶는다. */
+export interface Unit {
+  uid: string; // 물건관리번호
+  nm: string;
+  sd: string;
+  sgg: string;
+  emd?: string;
+  lat: number;
+  lng: number;
+  geo: "building" | "approx" | "none";
+  use: string;
+  prpt: string;
+  apr?: number; // 회차 중 처음 나오는 값
+  seen: string; // 회차 중 가장 이른 날
+  rounds: Round[]; // be 오름차순, be 없는 것 뒤, 같으면 id 오름차순. 물건 단위 열은 정렬 뒤 첫 회차에서
+  st?: number; // 가장 가까운 새 노선 역 번호
+  d?: number; // 그 역까지 거리(m, 정수). geo none 이거나 역이 없으면 없음
+  g: number; // 같은 건물 물건 수(자기 포함, 물건 단위) — geo building 이고 lat·lng 가 같은 것. 그 밖은 1
+}
+
+/** 화면에 내는 물건 — 지금 회차를 붙인다. */
+export interface UnitView extends Unit {
+  cur: Round; // 아직 마감 안 된(be ≥ now) 가장 이른 회차, 없으면 마지막 회차
 }
 
 /** public/data/site.json — 빌드 전처리 결과 한 파일 */
@@ -67,7 +99,7 @@ export interface SiteData {
   meta: FeedMeta;
   stations: Station[];
   lines: LineFeature[];
-  items: Item[];
+  items: Unit[]; // uid 오름차순
 }
 
 /** 용도 칩 — 피드 use 값과 1:1 */
