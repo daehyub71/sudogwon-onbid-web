@@ -60,4 +60,11 @@ describe("DetailBox", () => {
     expect(link).toHaveAttribute("href", cur.url);
     expect(link).toHaveAttribute("target", "_blank");
   });
+
+  it("does not link urls outside onbid", () => {
+    const bad = { ...view, cur: { ...cur, url: "javascript:alert(1)" } };
+    render(<DetailBox view={bad} refYear={2026} now={new Date("2026-12-03T10:00:00+09:00")} onClose={() => {}} />);
+    expect(screen.queryByRole("link", { name: "온비드 원문에서 확인하기" })).toBeNull();
+    expect(screen.getByText(/원문 링크가 없습니다/)).toBeInTheDocument();
+  });
 });

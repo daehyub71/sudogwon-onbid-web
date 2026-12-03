@@ -109,17 +109,26 @@ export function DetailBox({ view, station, refYear, now, onClose }: DetailBoxPro
         {`${geoLabel(view.geo)}${view.emd !== undefined ? ` · ${view.emd}` : ""}`}
       </p>
       <p className="m-0 text-xs text-[#5A6573]">{`처음 본 날 ${formatDate(view.seen, refYear)}`}</p>
-      <a
-        href={cur.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-h-12 items-center justify-center rounded-full bg-[#1F5FBF] text-[15px] font-medium text-white hover:bg-[#174A96]"
-      >
-        온비드 원문에서 확인하기
-      </a>
+      {isOnbidUrl(cur.url) ? (
+        <a
+          href={cur.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-12 items-center justify-center rounded-full bg-[#1F5FBF] text-[15px] font-medium text-white hover:bg-[#174A96]"
+        >
+          온비드 원문에서 확인하기
+        </a>
+      ) : (
+        <p className="m-0 text-sm text-[#5A6573]">원문 링크가 없습니다. 온비드에서 물건관리번호 {view.uid} 로 찾아 주세요.</p>
+      )}
       <p className="m-0 text-xs leading-relaxed text-[#5A6573]">
         공식 자료가 아닙니다. 입찰 조건과 일정은 온비드 원문이 기준입니다.
       </p>
     </section>
   );
+}
+
+/** 온비드 원문 주소만 링크로 낸다 — 피드가 바뀌어도 다른 곳으로 보내지 않는다(배포 전 보안 점검). */
+export function isOnbidUrl(url: string): boolean {
+  return url.startsWith("https://www.onbid.co.kr/");
 }
