@@ -81,7 +81,7 @@ export interface Unit {
   geo: "building" | "approx" | "none";
   use: string;
   prpt: string;
-  apr?: number; // 회차 중 처음 나오는 값
+  apr?: number; // 정렬 뒤 첫 회차의 값
   seen: string; // 회차 중 가장 이른 날
   rounds: Round[]; // be 오름차순, be 없는 것 뒤, 같으면 id 오름차순. 물건 단위 열은 정렬 뒤 첫 회차에서
   st?: number; // 가장 가까운 새 노선 역 번호
