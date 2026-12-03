@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f7f9;
+  --foreground: #17202b;
+}
+
+body {
+  background: #f6f7f9;
+  color: #17202b;
+  font-family: "Noto Sans KR", system-ui, sans-serif;
+}
