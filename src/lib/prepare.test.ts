@@ -89,3 +89,18 @@ describe("buildUnits — 물건관리번호로 회차를 묶는다 (SPEC D18)", 
   });
   it("역이 없으면 st · d 없음", () => expect(buildUnits([r], [])[0].d).toBeUndefined());
 });
+
+describe("buildUnits — 일괄입찰 표식 (피드 v2 bat)", () => {
+  const base: FeedItem = { id: "7:1", nm: "n", sd: "서울특별시", sgg: "강남구", lat: 37.5, lng: 127.0, geo: "approx", use: "상가", prpt: "p",
+    fail: 0, stat: "s", pv: false, url: "u", seen: "2026-12-03" };
+
+  it("회차 중 하나라도 bat 이 true 면 물건에 bat true", () => {
+    const out = buildUnits([{ ...base, id: "7:1", bat: true }, { ...base, id: "7:2" }], []);
+    expect(out[0].bat).toBe(true);
+  });
+
+  it("bat 이 없으면 물건에 bat 키를 넣지 않는다", () => {
+    const out = buildUnits([{ ...base, id: "8:1" }], []);
+    expect("bat" in out[0]).toBe(false);
+  });
+});

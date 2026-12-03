@@ -22,6 +22,7 @@ export interface FeedItem {
   bs?: string; // ISO 8601 +09:00
   be?: string;
   pv: boolean;
+  bat?: boolean; // 일괄입찰 — 금액은 묶인 물건 합계 (피드 v2)
   url: string;
   seen: string; // YYYY-MM-DD
 }
@@ -86,6 +87,7 @@ export interface Unit {
   rounds: Round[]; // be 오름차순, be 없는 것 뒤, 같으면 id 오름차순. 물건 단위 열은 정렬 뒤 첫 회차에서
   st?: number; // 가장 가까운 새 노선 역 번호
   d?: number; // 그 역까지 거리(m, 정수). geo none 이거나 역이 없으면 없음
+  bat?: boolean; // 회차 중 하나라도 bat 이면 true
   g: number; // 같은 건물 물건 수(자기 포함, 물건 단위) — geo building 이고 lat·lng 가 같은 것. 그 밖은 1
 }
 

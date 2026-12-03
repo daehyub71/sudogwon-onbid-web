@@ -33,10 +33,16 @@ export function UnitCard({ view, station, refYear, onOpen }: UnitCardProps) {
         {cur.pv && (
           <span className="rounded-full bg-[#E8F0FB] px-2 py-0.5 text-[#174A96]">수의계약 가능</span>
         )}
+        {view.bat === true && (
+          <span className="rounded-full bg-[#FDF0E6] px-2 py-0.5 text-[#B4500A]">일괄 입찰</span>
+        )}
       </span>
       <span className="block text-[13px] text-[#5A6573]">
         최저입찰가 <b className="text-base text-[#17202B]">{roundMinText(cur)}</b>
       </span>
+      {view.bat === true && (
+        <span className="block text-xs text-[#5A6573]">금액은 함께 파는 물건들의 합계입니다</span>
+      )}
       <span className="block text-[13px] text-[#5A6573]">{`감정가 ${apr}`}</span>
       <span className="block text-[13px] text-[#5A6573]">
         {rateLine(cur)}

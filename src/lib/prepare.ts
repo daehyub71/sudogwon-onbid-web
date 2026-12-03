@@ -188,6 +188,7 @@ export function buildUnits(feed: FeedItem[], stations: Station[]): Unit[] {
       g: head.geo === "building" ? (buildingCount.get(`${head.lat},${head.lng}`) ?? 1) : 1,
     };
     if (head.emd !== undefined) unit.emd = head.emd;
+    if (rows.some((r) => r.bat === true)) unit.bat = true;
     if (head.apr !== undefined) unit.apr = head.apr;
     if (head.geo !== "none") {
       const near = nearestStation(head.lat, head.lng, stations);

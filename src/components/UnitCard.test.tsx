@@ -69,3 +69,17 @@ describe("UnitCard", () => {
     expect(onOpen).toHaveBeenCalledWith("2026001");
   });
 });
+
+describe("UnitCard — 일괄 입찰", () => {
+  it("bat true 면 일괄 입찰 표식과 합계 문구를 보인다", () => {
+    render(<UnitCard view={makeView({ bat: true })} station={station} refYear={2026} onOpen={() => {}} />);
+    expect(screen.getByText("일괄 입찰")).toBeInTheDocument();
+    expect(screen.getByText("금액은 함께 파는 물건들의 합계입니다")).toBeInTheDocument();
+  });
+
+  it("bat 이 없으면 일괄 입찰 표식과 합계 문구를 보이지 않는다", () => {
+    render(<UnitCard view={makeView()} station={station} refYear={2026} onOpen={() => {}} />);
+    expect(screen.queryByText("일괄 입찰")).toBeNull();
+    expect(screen.queryByText("금액은 함께 파는 물건들의 합계입니다")).toBeNull();
+  });
+});

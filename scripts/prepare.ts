@@ -38,7 +38,9 @@ async function main(): Promise<void> {
   const linesJson = (await load("lines.json", RAIL_BASE, sourceDir)) as LinesJson;
   const sectionsGeojson = (await load("sections.geojson", RAIL_BASE, sourceDir)) as SectionsGeojson;
 
-  if (meta.schema_version !== 1) throw new Error(`schema_version 이 1 이 아니다: ${meta.schema_version}`);
+  if (meta.schema_version !== 1 && meta.schema_version !== 2) {
+    throw new Error(`schema_version 이 1 또는 2 가 아니다: ${meta.schema_version}`);
+  }
   if (!Array.isArray(items) || items.length < MIN_ITEMS) {
     throw new Error(`물건이 ${MIN_ITEMS}건 미만이다: ${Array.isArray(items) ? items.length : 0}건 — 빈 사이트를 내지 않는다`);
   }

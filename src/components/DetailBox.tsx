@@ -38,6 +38,9 @@ export function DetailBox({ view, station, refYear, now, onClose }: DetailBoxPro
           {cur.pv && (
             <span className="rounded-full bg-[#E8F0FB] px-2 py-0.5 text-[#174A96]">수의계약 가능</span>
           )}
+          {view.bat === true && (
+            <span className="rounded-full bg-[#FDF0E6] px-2 py-0.5 text-[#B4500A]">일괄 입찰</span>
+          )}
         </div>
         <button
           type="button"
@@ -53,7 +56,12 @@ export function DetailBox({ view, station, refYear, now, onClose }: DetailBoxPro
       )}
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         <dt className="text-[#5A6573]">최저입찰가</dt>
-        <dd className="m-0 font-bold">{roundMinText(cur)}</dd>
+        <dd className="m-0 font-bold">
+          {roundMinText(cur)}
+          {view.bat === true && (
+            <span className="block text-xs font-normal text-[#5A6573]">금액은 함께 파는 물건들의 합계입니다</span>
+          )}
+        </dd>
         <dt className="text-[#5A6573]">감정가</dt>
         <dd className="m-0">{apr}</dd>
         <dt className="text-[#5A6573]">최저가율</dt>
