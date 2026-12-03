@@ -2,6 +2,8 @@
 
 # sudogwon-onbid-web
 
+Live: https://sudogwon-onbid-web.50vibelog.workers.dev
+
 A static map site that shows public real-estate auction items (온비드, KAMCO) in the Seoul metropolitan area (Seoul · Gyeonggi · Incheon) on top of new rail lines — under construction, planned, and proposed.
 
 - Data: the daily feed of the sister repository [`daehyub71/sudogwon-onbid`](https://github.com/daehyub71/sudogwon-onbid) (`data` branch, updated every weekday at 08:30), and the public data of [`seoul-rail-progress`](https://seoul-rail-progress.vercel.app).
@@ -20,7 +22,7 @@ A static map site that shows public real-estate auction items (온비드, KAMCO)
 - Next.js 16 (static export) · React 19 · TypeScript (strict) · Tailwind CSS 4
 - react-leaflet · supercluster
 - Vitest (tests)
-- Hosting: Cloudflare Pages
+- Hosting: Cloudflare Workers (static assets)
 
 ## Run it yourself
 
@@ -42,7 +44,7 @@ Checks: `scripts/verify.sh` runs lint, typecheck, test and build in order, print
 
 ## Updates
 
-Cloudflare Pages is connected to this repository. When the daily collection in the sister repository finishes, it sends a deploy hook and the site is rebuilt.
+Cloudflare Workers (static assets) is connected to this repository. When the daily collection in the sister repository finishes, it sends a deploy hook and the site is rebuilt.
 
 ## Data sources and attribution
 

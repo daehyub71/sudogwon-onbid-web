@@ -6,4 +6,4 @@
 - 추천·순위·「저평가」 같은 평가 표현 금지.
 - 파일명은 ASCII만 쓴다.
 - 공개 저장소 — 키 값을 커밋하지 않는다.
-- 배포는 Cloudflare Pages 정적 배포 (`output: "export"`).
+- 배포는 Cloudflare Workers (static assets) 정적 배포 (`output: "export"`).

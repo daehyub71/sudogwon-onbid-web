@@ -2,6 +2,8 @@
 
 # sudogwon-onbid-web
 
+사이트: https://sudogwon-onbid-web.50vibelog.workers.dev
+
 수도권(서울 · 경기 · 인천) 온비드 부동산 공매 물건을 새 철도 노선 위에 보여 주는 정적 지도 사이트다. 노선은 공사 중 · 확정 계획 · 구상으로 나뉜다.
 
 - 자료: 자매 저장소 [`daehyub71/sudogwon-onbid`](https://github.com/daehyub71/sudogwon-onbid)의 피드(`data` 브랜치, 평일 08:30 갱신)와 [`seoul-rail-progress`](https://seoul-rail-progress.vercel.app)의 공개 자료.
@@ -20,7 +22,7 @@
 - Next.js 16 (정적 내보내기) · React 19 · TypeScript (strict) · Tailwind CSS 4
 - react-leaflet · supercluster
 - Vitest (테스트)
-- 호스팅: Cloudflare Pages
+- 호스팅: Cloudflare Workers (static assets)
 
 ## 직접 실행하기
 
@@ -42,7 +44,7 @@ npm run dev            # 로컬 개발 서버
 
 ## 갱신
 
-이 저장소는 Cloudflare Pages 에 깃허브로 연동되어 있다. 자매 저장소의 매일 수집이 끝나면 배포 훅이 호출되어 사이트를 다시 빌드한다.
+이 저장소는 Cloudflare Workers (static assets) 에 깃허브로 연동되어 있다. 자매 저장소의 매일 수집이 끝나면 배포 훅이 호출되어 사이트를 다시 빌드한다.
 
 ## 출처 및 저작권 표기
 
