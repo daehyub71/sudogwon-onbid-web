@@ -30,7 +30,7 @@ npm run prepare-data   # fetch the feed and rail data into public/data/site.json
 npm run dev            # local development server
 ```
 
-The production build is `npm run build:site` (runs `prepare-data`, then `next build`).
+The production build is `npm run build` (runs `prepare-data`, then `next build`).
 
 Checks: `scripts/verify.sh` runs lint, typecheck, test and build in order, prints one line per step, and writes full logs to `.verify/`.
 

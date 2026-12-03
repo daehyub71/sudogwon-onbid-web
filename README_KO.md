@@ -30,7 +30,7 @@ npm run prepare-data   # 피드와 철도 자료를 받아 public/data/site.json
 npm run dev            # 로컬 개발 서버
 ```
 
-배포 빌드는 `npm run build:site`(`prepare-data` 실행 뒤 `next build`)다.
+배포 빌드는 `npm run build`(`prepare-data` 실행 뒤 `next build`)다.
 
 검증: `scripts/verify.sh`가 lint · typecheck · test · build 를 차례로 돌리고, 단계마다 한 줄로 요약하며 전체 로그는 `.verify/`에 남긴다.
 

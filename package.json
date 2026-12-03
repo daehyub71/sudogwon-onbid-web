@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run prepare-data && next build",
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepare-data": "tsx scripts/prepare.ts",
-    "build:site": "npm run prepare-data && next build"
+    "build:next": "next build"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
