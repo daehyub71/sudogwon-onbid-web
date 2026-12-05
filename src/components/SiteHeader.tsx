@@ -25,10 +25,18 @@ export function SiteHeader({ generatedAt, count, className = "" }: SiteHeaderPro
         </span>
       </div>
       <a
-        href="https://seoul-rail-progress.vercel.app"
+        href="https://seoul-redev-progress.50vibelog.workers.dev"
         target="_blank"
         rel="noopener noreferrer"
         className="ml-auto min-h-[44px] content-center text-sm text-[#1F5FBF] hover:text-[#174A96]"
+      >
+        서울 정비사업 지도 ↗
+      </a>
+      <a
+        href="https://seoul-rail-progress.vercel.app"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="min-h-[44px] content-center text-sm text-[#1F5FBF] hover:text-[#174A96]"
       >
         수도권 철도 공사 현황 ↗
       </a>
